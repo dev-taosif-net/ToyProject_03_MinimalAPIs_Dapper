@@ -17,11 +17,23 @@ builder.Services.AddCors(options =>
     
 } );
 
+builder.Services.AddOutputCache();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-
+app.UseCors();
+app.UseOutputCache();
 app.UseHttpsRedirection();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 app.MapGet("/", [EnableCors(CORSPolicy.AllowAll )] () =>"Hello World" ) ;
 
@@ -41,6 +53,6 @@ app.MapGet("/genre", () =>
     return Results.Ok(data);
 
 
-});
+}).CacheOutput(x => x.Expire(TimeSpan.FromSeconds(60))) ;
 
 app.Run();
