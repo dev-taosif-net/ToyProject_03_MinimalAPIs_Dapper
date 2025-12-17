@@ -1,8 +1,21 @@
+using Microsoft.AspNetCore.Cors;
+using WebAPI.Constants;
 using WebAPI.Entities;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy => policy
+        .WithOrigins(builder.Configuration["AllowedHosts"]!)
+        .AllowAnyHeader()
+        .AllowAnyMethod());
+    
+    options.AddPolicy(CORSPolicy.AllowAll, policy => policy.AllowAnyHeader().AllowAnyMethod());
+    
+} );
 
 var app = builder.Build();
 
@@ -10,7 +23,7 @@ var app = builder.Build();
 
 app.UseHttpsRedirection();
 
-app.MapGet("/", () =>"Hello World" ) ;
+app.MapGet("/", [EnableCors(CORSPolicy.AllowAll )] () =>"Hello World" ) ;
 
 app.MapGet("/genre", () =>
 {
